@@ -5,7 +5,7 @@ import { apiRequest } from '../lib/api';
 import { formatCurrency } from '../lib/format';
 import { Space } from '../types';
 
-const CATEGORIES = ['Todos', 'Fútbol', 'Pádel', 'Tenis', 'Coworking'];
+const CATEGORIES = ['Todos', 'Fútbol', 'Pádel', 'Tenis', 'Básquet', 'Coworking'];
 
 export function HomePage() {
   const [spaces, setSpaces] = useState<Space[]>([]);
