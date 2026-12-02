@@ -11,7 +11,7 @@ export function DemoBanner() {
   }
 
   return (
-    <div className="border-b border-white/10 bg-zinc-950/90 px-3 py-2 text-[11px] text-zinc-400 sm:px-4 sm:text-xs">
+    <div className="border-b border-zinc-200 bg-zinc-900 px-3 py-2 text-[11px] text-zinc-300 dark:border-white/10 dark:bg-zinc-950/90 sm:px-4 sm:text-xs">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
         <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -26,7 +26,7 @@ export function DemoBanner() {
             type="button"
             onClick={copyCard}
             title="Copiar número de tarjeta"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-100 transition hover:border-emerald-500/40 hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-800 px-2 py-0.5 font-mono text-[11px] font-semibold text-white transition hover:border-emerald-500/40 hover:bg-zinc-700"
           >
             <span>4242 4242 4242 4242</span>
             {copied ? (
@@ -38,9 +38,9 @@ export function DemoBanner() {
           {copied && <span className="font-medium text-emerald-400">¡Copiada!</span>}
         </div>
 
-        <span className="text-zinc-500">
-          Exp: <code className="font-mono text-zinc-300">12/30</code> • CVC:{' '}
-          <code className="font-mono text-zinc-300">123</code>
+        <span className="text-zinc-400">
+          Exp: <code className="font-mono text-zinc-200">12/30</code> • CVC:{' '}
+          <code className="font-mono text-zinc-200">123</code>
         </span>
       </div>
     </div>

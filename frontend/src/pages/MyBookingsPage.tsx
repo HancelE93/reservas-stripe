@@ -8,19 +8,23 @@ import { Booking, BookingStatus } from '../types';
 const STATUS_BADGE: Record<BookingStatus, { label: string; classes: string }> = {
   CONFIRMED: {
     label: 'Confirmada',
-    classes: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
+    classes:
+      'border-emerald-500/30 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
   },
   PENDING: {
     label: 'Pendiente de pago',
-    classes: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
+    classes:
+      'border-amber-500/30 bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300',
   },
   CANCELLED: {
     label: 'Cancelada',
-    classes: 'border-zinc-700 bg-zinc-800 text-zinc-400',
+    classes:
+      'border-zinc-300 bg-zinc-100 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400',
   },
   EXPIRED: {
     label: 'Expirada',
-    classes: 'border-red-500/30 bg-red-500/10 text-red-300',
+    classes:
+      'border-red-500/30 bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300',
   },
 };
 
@@ -45,16 +49,16 @@ export function MyBookingsPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
             Mis Reservas
           </h1>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Historial y confirmación automática vía Stripe Webhook.
           </p>
         </div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
         >
           <Plus className="h-4 w-4" />
           Nueva reserva
@@ -63,25 +67,27 @@ export function MyBookingsPage() {
 
       {!loading && bookings.length > 0 && (
         <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900/80">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Total reservas
             </p>
-            <p className="mt-1 text-2xl font-extrabold text-white">{bookings.length}</p>
+            <p className="mt-1 text-2xl font-extrabold text-zinc-900 dark:text-white">
+              {bookings.length}
+            </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900/80">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Confirmadas
             </p>
-            <p className="mt-1 text-2xl font-extrabold text-emerald-400">
+            <p className="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
               {confirmedCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-white/10 dark:bg-zinc-900/80">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Total pagado
             </p>
-            <p className="mt-1 text-2xl font-extrabold text-indigo-400">
+            <p className="mt-1 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
               {formatCurrency(totalConfirmedCents)}
             </p>
           </div>
@@ -89,7 +95,7 @@ export function MyBookingsPage() {
       )}
 
       {error && (
-        <div className="mb-4 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+        <div className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
           {error}
         </div>
       )}
@@ -97,19 +103,24 @@ export function MyBookingsPage() {
       {loading ? (
         <div className="space-y-4">
           {[1, 2].map((n) => (
-            <div key={n} className="h-32 animate-pulse rounded-2xl bg-zinc-900" />
+            <div
+              key={n}
+              className="h-32 animate-pulse rounded-2xl bg-zinc-200 dark:bg-zinc-900"
+            />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="rounded-3xl border border-white/10 bg-zinc-900/70 p-12 text-center">
-          <Ticket className="mx-auto h-12 w-12 text-zinc-600" />
-          <p className="mt-3 text-base font-bold text-white">Aún no tienes reservas</p>
-          <p className="mt-1 text-sm text-zinc-400">
+        <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center dark:border-white/10 dark:bg-zinc-900/70">
+          <Ticket className="mx-auto h-12 w-12 text-zinc-400 dark:text-zinc-600" />
+          <p className="mt-3 text-base font-bold text-zinc-900 dark:text-white">
+            Aún no tienes reservas
+          </p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             Elige un espacio y prueba el flujo completo de pago en Stripe Sandbox.
           </p>
           <Link
             to="/"
-            className="mt-5 inline-block rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-zinc-950 hover:bg-emerald-400"
+            className="mt-5 inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
           >
             Explorar espacios disponibles
           </Link>
@@ -121,7 +132,7 @@ export function MyBookingsPage() {
             return (
               <div
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-zinc-900/80 p-5 transition hover:border-white/20 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs transition hover:shadow-md dark:border-white/10 dark:bg-zinc-900/80 dark:hover:border-white/20 sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-4">
                   <img
@@ -131,7 +142,7 @@ export function MyBookingsPage() {
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-bold text-emerald-300">
+                      <span className="rounded-md border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
                         {booking.bookingCode}
                       </span>
                       <span
@@ -146,28 +157,28 @@ export function MyBookingsPage() {
                         {badge.label}
                       </span>
                     </div>
-                    <h2 className="mt-1.5 text-base font-bold text-white">
+                    <h2 className="mt-1.5 text-base font-bold text-zinc-900 dark:text-white">
                       {booking.space.name}
                     </h2>
-                    <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-zinc-400">
+                    <div className="mt-1.5 flex flex-wrap gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                       <span className="inline-flex items-center gap-1">
-                        <Calendar className="h-3.5 w-3.5 text-zinc-500" />
+                        <Calendar className="h-3.5 w-3.5" />
                         {booking.date}
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                        <Clock className="h-3.5 w-3.5" />
                         {formatHourRange(booking.startHour, booking.endHour)}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="border-t border-white/10 pt-3 text-left sm:border-t-0 sm:pt-0 sm:text-right">
-                  <div className="text-xl font-extrabold text-white">
+                <div className="border-t border-zinc-100 pt-3 text-left dark:border-white/10 sm:border-t-0 sm:pt-0 sm:text-right">
+                  <div className="text-xl font-extrabold text-zinc-900 dark:text-white">
                     {formatCurrency(booking.totalCents)}
                   </div>
                   {booking.payment && (
-                    <div className="mt-1 font-mono text-[11px] text-zinc-500">
+                    <div className="mt-1 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
                       {booking.payment.stripePaymentIntentId.slice(0, 20)}...
                     </div>
                   )}
