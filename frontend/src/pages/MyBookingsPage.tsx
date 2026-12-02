@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, Clock, Plus, Ticket, XCircle } from 'lucide-react';
+import { Calendar, Check, CheckCircle2, Clock, Copy, Plus, Ticket, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api';
@@ -32,6 +32,8 @@ export function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   useEffect(() => {
     apiRequest<{ bookings: Booking[] }>('/bookings/me')
@@ -39,6 +41,26 @@ export function MyBookingsPage() {
       .catch((err) => setError(err instanceof Error ? err.message : 'Error cargando reservas'))
       .finally(() => setLoading(false));
   }, []);
+
+  function copyCode(id: string, code: string) {
+    navigator.clipboard.writeText(code);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 1500);
+  }
+
+  async function handleCancel(id: string) {
+    setCancellingId(id);
+    try {
+      await apiRequest(`/bookings/${id}/cancel`, { method: 'PATCH' });
+      setBookings((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, status: 'CANCELLED' } : b))
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cancelar la reserva');
+    } finally {
+      setCancellingId(null);
+    }
+  }
 
   const confirmedCount = bookings.filter((b) => b.status === 'CONFIRMED').length;
   const totalConfirmedCents = bookings
@@ -142,9 +164,19 @@ export function MyBookingsPage() {
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <button
+                        type="button"
+                        onClick={() => copyCode(booking.id, booking.bookingCode)}
+                        title="Copiar código"
+                        className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                      >
                         {booking.bookingCode}
-                      </span>
+                        {copiedId === booking.id ? (
+                          <Check className="h-3 w-3" />
+                        ) : (
+                          <Copy className="h-3 w-3 opacity-60" />
+                        )}
+                      </button>
                       <span
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badge.classes}`}
                       >
@@ -173,14 +205,26 @@ export function MyBookingsPage() {
                   </div>
                 </div>
 
-                <div className="border-t border-zinc-100 pt-3 text-left dark:border-white/10 sm:border-t-0 sm:pt-0 sm:text-right">
-                  <div className="text-xl font-extrabold text-zinc-900 dark:text-white">
-                    {formatCurrency(booking.totalCents)}
-                  </div>
-                  {booking.payment && (
-                    <div className="mt-1 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
-                      {booking.payment.stripePaymentIntentId.slice(0, 20)}...
+                <div className="flex flex-row items-center justify-between border-t border-zinc-100 pt-3 text-left dark:border-white/10 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 sm:text-right">
+                  <div>
+                    <div className="text-xl font-extrabold text-zinc-900 dark:text-white">
+                      {formatCurrency(booking.totalCents)}
                     </div>
+                    {booking.payment && (
+                      <div className="mt-1 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
+                        {booking.payment.stripePaymentIntentId.slice(0, 20)}...
+                      </div>
+                    )}
+                  </div>
+                  {booking.status === 'PENDING' && (
+                    <button
+                      type="button"
+                      disabled={cancellingId === booking.id}
+                      onClick={() => handleCancel(booking.id)}
+                      className="mt-0 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20 sm:mt-2"
+                    >
+                      {cancellingId === booking.id ? 'Cancelando...' : 'Cancelar'}
+                    </button>
                   )}
                 </div>
               </div>

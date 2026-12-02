@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarCheck, Lock, MapPin, ShieldCheck, Users, Zap } from 'lucide-react';
+import { ArrowUpRight, CalendarCheck, Lock, MapPin, Search, ShieldCheck, Users, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api';
@@ -10,6 +10,7 @@ const CATEGORIES = ['Todos', 'Fútbol', 'Pádel', 'Tenis', 'Coworking'];
 export function HomePage() {
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [category, setCategory] = useState('Todos');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -24,6 +25,16 @@ export function HomePage() {
       .catch((err) => setError(err instanceof Error ? err.message : 'Error cargando espacios'))
       .finally(() => setLoading(false));
   }, [category]);
+
+  const filteredSpaces = spaces.filter((s) => {
+    if (!search.trim()) return true;
+    const term = search.toLowerCase();
+    return (
+      s.name.toLowerCase().includes(term) ||
+      s.location.toLowerCase().includes(term) ||
+      s.category.toLowerCase().includes(term)
+    );
+  });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
@@ -66,7 +77,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col justify-between gap-4 sm:mb-8 lg:flex-row lg:items-center">
         <div>
           <h2 className="text-lg font-bold tracking-tight text-zinc-900 dark:text-white sm:text-xl">
             Espacios disponibles
@@ -76,20 +87,33 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategory(cat)}
-              className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-                category === cat
-                  ? 'bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-zinc-950'
-                  : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar cancha o sede..."
+              className="w-full rounded-xl border border-zinc-200 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:placeholder:text-zinc-500 sm:w-52"
+            />
+          </div>
+
+          <div className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`shrink-0 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  category === cat
+                    ? 'bg-emerald-600 text-white shadow-sm dark:bg-emerald-500 dark:text-zinc-950'
+                    : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -108,16 +132,16 @@ export function HomePage() {
             />
           ))}
         </div>
-      ) : spaces.length === 0 ? (
+      ) : filteredSpaces.length === 0 ? (
         <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center dark:border-white/10 dark:bg-zinc-900/60">
           <CalendarCheck className="mx-auto h-10 w-10 text-zinc-400 dark:text-zinc-600" />
           <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            No hay espacios disponibles en esta categoría.
+            No se encontraron espacios con ese criterio.
           </p>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {spaces.map((space) => (
+          {filteredSpaces.map((space) => (
             <article
               key={space.id}
               className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg dark:border-white/10 dark:bg-zinc-900/80 dark:hover:border-emerald-500/40"

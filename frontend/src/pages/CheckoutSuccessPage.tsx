@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, Ticket } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Copy, Ticket } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api';
@@ -11,6 +11,7 @@ export function CheckoutSuccessPage() {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!sessionId) {
@@ -97,9 +98,18 @@ export function CheckoutSuccessPage() {
               <Ticket className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Código de acceso
             </span>
-            <span className="rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-1 font-mono text-sm font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(booking.bookingCode);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-50 px-3 py-1 font-mono text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+            >
               {booking.bookingCode}
-            </span>
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5 opacity-70" />}
+            </button>
           </div>
         </div>
 
