@@ -45,12 +45,12 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-slate-900">
-          {isRegister ? 'Crear cuenta' : 'Iniciar sesión'}
+    <div className="mx-auto max-w-md px-4 py-10 sm:py-16">
+      <div className="rounded-3xl border border-white/10 bg-zinc-900/90 p-6 shadow-2xl sm:p-8">
+        <h1 className="text-2xl font-extrabold text-white">
+          {isRegister ? 'Crear cuenta' : 'Bienvenido de nuevo'}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-zinc-400">
           Accede para reservar espacios y gestionar tus pagos.
         </p>
 
@@ -58,20 +58,20 @@ export function LoginPage() {
           type="button"
           onClick={handleDemo}
           disabled={submitting}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-100 disabled:opacity-50"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
         >
           <Sparkles className="h-4 w-4" />
           Entrar como Usuario Demo (1 clic)
         </button>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-          <div className="h-px flex-1 bg-slate-200" />
+        <div className="my-5 flex items-center gap-3 text-xs text-zinc-500">
+          <div className="h-px flex-1 bg-white/10" />
           <span>o con tu correo</span>
-          <div className="h-px flex-1 bg-slate-200" />
+          <div className="h-px flex-1 bg-white/10" />
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
             {error}
           </div>
         )}
@@ -79,7 +79,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {isRegister && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-zinc-300">
                 Nombre completo
               </label>
               <input
@@ -88,13 +88,13 @@ export function LoginPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Hansel Espin"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-zinc-300">
               Correo electrónico
             </label>
             <input
@@ -103,12 +103,12 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@correo.com"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-zinc-300">
               Contraseña
             </label>
             <input
@@ -118,14 +118,14 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+            className="w-full rounded-xl bg-white py-3 text-sm font-bold text-zinc-950 transition hover:bg-zinc-200 disabled:opacity-50"
           >
             {submitting
               ? 'Procesando...'
@@ -135,7 +135,7 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-slate-600">
+        <p className="mt-5 text-center text-xs text-zinc-400">
           {isRegister ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?'}{' '}
           <button
             type="button"
@@ -143,7 +143,7 @@ export function LoginPage() {
               setIsRegister(!isRegister);
               setError('');
             }}
-            className="font-semibold text-indigo-600 hover:underline"
+            className="font-semibold text-emerald-400 hover:underline"
           >
             {isRegister ? 'Inicia sesión' : 'Regístrate'}
           </button>

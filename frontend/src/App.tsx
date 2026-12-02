@@ -21,7 +21,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-[#09090B] text-zinc-100">
           <DemoBanner />
           <Navbar />
           <main className="flex-1">
