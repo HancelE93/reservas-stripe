@@ -30,7 +30,6 @@ export function CheckoutSuccessPage() {
         setBooking(res.booking);
         setLoading(false);
 
-        // Si el webhook aún tarda unos milisegundos en llegar, reintenta brevemente
         if (res.booking.status === 'PENDING' && attempts < 5) {
           attempts += 1;
           timer = window.setTimeout(fetchBooking, 1500);
@@ -70,38 +69,46 @@ export function CheckoutSuccessPage() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="text-center">
-          {isConfirmed ? (
-            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
-          ) : (
-            <Clock className="mx-auto h-14 w-14 text-amber-500" />
-          )}
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">
-            {isConfirmed ? '¡Reserva Confirmada!' : 'Pago recibido, procesando webhook...'}
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
+        <div className="bg-slate-950 p-6 text-center text-white sm:p-8">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
+            {isConfirmed ? (
+              <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+            ) : (
+              <Clock className="h-8 w-8 text-amber-400" />
+            )}
+          </div>
+          <h1 className="mt-4 text-2xl font-extrabold">
+            {isConfirmed ? '¡Reserva Confirmada!' : 'Pago recibido en Stripe'}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1.5 text-xs text-slate-300 sm:text-sm">
             {isConfirmed
-              ? 'Tu pago fue validado por el Webhook de Stripe.'
-              : 'Si estás probando en local, asegúrate de tener Stripe CLI escuchando el webhook.'}
+              ? 'Validado automáticamente mediante Webhook firmado de Stripe.'
+              : 'Esperando confirmación del webhook (si estás en local, usa Stripe CLI).'}
           </p>
         </div>
 
-        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5 text-sm">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-            <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+        <div className="relative border-b border-dashed border-slate-300 bg-slate-50 px-6 py-4">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
               <Ticket className="h-4 w-4 text-indigo-600" />
-              Código de ticket
+              Código de acceso
             </span>
-            <span className="font-mono text-base font-bold text-indigo-700">
+            <span className="rounded-lg bg-indigo-100 px-3 py-1 font-mono text-sm font-bold text-indigo-700">
               {booking.bookingCode}
             </span>
           </div>
+        </div>
 
-          <dl className="mt-3 space-y-2">
+        <div className="p-6 sm:p-8">
+          <dl className="space-y-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-500">Espacio</dt>
-              <dd className="font-semibold text-slate-900">{booking.space.name}</dd>
+              <dd className="font-bold text-slate-900">{booking.space.name}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Ubicación</dt>
+              <dd className="font-medium text-slate-700">{booking.space.location}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-500">Fecha</dt>
@@ -113,28 +120,28 @@ export function CheckoutSuccessPage() {
                 {formatHourRange(booking.startHour, booking.endHour)}
               </dd>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-2">
-              <dt className="font-semibold text-slate-700">Total pagado</dt>
-              <dd className="font-bold text-slate-900">
+            <div className="flex justify-between border-t border-slate-100 pt-3 text-base">
+              <dt className="font-bold text-slate-700">Total</dt>
+              <dd className="font-extrabold text-slate-900">
                 {formatCurrency(booking.totalCents)}
               </dd>
             </div>
           </dl>
-        </div>
 
-        <div className="mt-6 flex gap-3">
-          <Link
-            to="/mis-reservas"
-            className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            Ver mis reservas
-          </Link>
-          <Link
-            to="/"
-            className="flex-1 rounded-xl border border-slate-200 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            Ir al catálogo
-          </Link>
+          <div className="mt-7 flex gap-3">
+            <Link
+              to="/mis-reservas"
+              className="flex-1 rounded-xl bg-indigo-600 py-3 text-center text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700"
+            >
+              Ver mis reservas
+            </Link>
+            <Link
+              to="/"
+              className="flex-1 rounded-xl border border-slate-200 py-3 text-center text-xs font-bold text-slate-700 transition hover:bg-slate-50"
+            >
+              Volver al catálogo
+            </Link>
+          </div>
         </div>
       </div>
     </div>
