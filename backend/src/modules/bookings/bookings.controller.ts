@@ -98,7 +98,8 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
     <title>${title} — SportHub</title>
     <style>
       body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #09090B; color: #FAFAFA; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
-      .card { max-width: 380px; width: 100%; background: #18181B; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 32px 24px; text-align: center; }
+      .card { position: relative; max-width: 380px; width: 100%; background: #18181B; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 36px 24px 28px; text-align: center; }
+      .close-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #E4E4E7; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: 700; }
       .badge { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(16,185,129,0.12); color: ${accent}; font-weight: 700; font-size: 13px; margin-bottom: 14px; }
       h1 { margin: 0 0 10px; font-size: 22px; }
       p { margin: 0 0 24px; color: #A1A1AA; font-size: 14px; line-height: 1.5; }
@@ -108,6 +109,7 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
   </head>
   <body>
     <div class="card">
+      <a class="close-x" href="${safeReturnUrl}" aria-label="Cerrar">✕</a>
       <div class="badge">SportHub • Stripe Sandbox</div>
       <h1>${title}</h1>
       <p>${message}</p>
