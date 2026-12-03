@@ -48,12 +48,24 @@ export function MyBookingsPage() {
     setTimeout(() => setCopiedId(null), 1500);
   }
 
-  async function handleCancel(id: string) {
-    setCancellingId(id);
+  async function handleCancel(booking: Booking) {
+    if (
+      booking.status === 'CONFIRMED' &&
+      !window.confirm(
+        '¿Seguro que deseas cancelar esta reserva confirmada? Se procesará un reembolso en Stripe Sandbox y se liberará el horario.'
+      )
+    ) {
+      return;
+    }
+
+    setCancellingId(booking.id);
     try {
-      await apiRequest(`/bookings/${id}/cancel`, { method: 'PATCH' });
+      const res = await apiRequest<{ booking: Booking }>(
+        `/bookings/${booking.id}/cancel`,
+        { method: 'PATCH' }
+      );
       setBookings((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, status: 'CANCELLED' } : b))
+        prev.map((b) => (b.id === booking.id ? res.booking : b))
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo cancelar la reserva');
@@ -212,18 +224,24 @@ export function MyBookingsPage() {
                     </div>
                     {booking.payment && (
                       <div className="mt-1 font-mono text-[11px] text-zinc-400 dark:text-zinc-500">
-                        {booking.payment.stripePaymentIntentId.slice(0, 20)}...
+                        {booking.payment.status === 'REFUNDED'
+                          ? 'Reembolsado en Stripe'
+                          : `${booking.payment.stripePaymentIntentId.slice(0, 20)}...`}
                       </div>
                     )}
                   </div>
-                  {booking.status === 'PENDING' && (
+                  {(booking.status === 'PENDING' || booking.status === 'CONFIRMED') && (
                     <button
                       type="button"
                       disabled={cancellingId === booking.id}
-                      onClick={() => handleCancel(booking.id)}
+                      onClick={() => handleCancel(booking)}
                       className="mt-0 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20 sm:mt-2"
                     >
-                      {cancellingId === booking.id ? 'Cancelando...' : 'Cancelar'}
+                      {cancellingId === booking.id
+                        ? 'Procesando...'
+                        : booking.status === 'CONFIRMED'
+                          ? 'Cancelar y reembolsar'
+                          : 'Cancelar'}
                     </button>
                   )}
                 </div>
