@@ -23,7 +23,7 @@ type Props = NativeStackScreenProps<ExploreStackParamList, 'SpaceDetail'>;
 
 const DATES = getUpcomingDates(7);
 
-export function SpaceDetailScreen({ route }: Props) {
+export function SpaceDetailScreen({ route, navigation }: Props) {
   const { spaceId } = route.params;
   const { user, loginDemo } = useAuth();
   const { colors } = useTheme();
@@ -90,11 +90,13 @@ export function SpaceDetailScreen({ route }: Props) {
           date,
           startHour,
           endHour,
+          platform: 'mobile',
         }),
       });
 
       if (res.checkoutUrl) {
         await WebBrowser.openBrowserAsync(res.checkoutUrl);
+        navigation.getParent()?.navigate('Reservas' as never);
       }
     } catch (err) {
       Alert.alert(
