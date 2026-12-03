@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -44,14 +45,23 @@ export function SpaceDetailScreen({ route, navigation }: Props) {
       .finally(() => setLoading(false));
   }, [spaceId]);
 
-  useEffect(() => {
+  const loadAvailability = useCallback(async () => {
     setSelectedHours([]);
-    apiRequest<{ slots: AvailabilitySlot[] }>(
-      `/spaces/${spaceId}/availability?date=${date}`
-    )
-      .then((res) => setSlots(res.slots))
-      .catch(() => setSlots([]));
+    try {
+      const res = await apiRequest<{ slots: AvailabilitySlot[] }>(
+        `/spaces/${spaceId}/availability?date=${date}`
+      );
+      setSlots(res.slots);
+    } catch {
+      setSlots([]);
+    }
   }, [spaceId, date]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadAvailability();
+    }, [loadAvailability])
+  );
 
   function toggleHour(hour: number) {
     if (selectedHours.includes(hour)) {
@@ -100,6 +110,7 @@ export function SpaceDetailScreen({ route, navigation }: Props) {
 
       if (res.checkoutUrl) {
         await WebBrowser.openAuthSessionAsync(res.checkoutUrl, returnUrl);
+        await loadAvailability();
         navigation.getParent()?.navigate('Reservas' as never);
       }
     } catch (err) {
