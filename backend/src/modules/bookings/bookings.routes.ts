@@ -4,6 +4,8 @@ import * as bookingsController from './bookings.controller';
 
 const router = Router();
 
+router.get('/mobile-callback', bookingsController.mobileCallback);
+
 router.use(authenticate);
 
 router.post('/checkout', bookingsController.createCheckout);

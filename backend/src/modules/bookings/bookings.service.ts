@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { BookingStatus } from '@prisma/client';
+import { BookingStatus, PaymentStatus } from '@prisma/client';
 import { env } from '../../config/env';
 import { prisma } from '../../lib/prisma';
 import { stripe } from '../../lib/stripe';
@@ -13,7 +13,8 @@ function generateBookingCode(): string {
 export async function createBookingAndCheckout(
   userId: string,
   userEmail: string,
-  input: CreateBookingInput
+  input: CreateBookingInput,
+  serverBaseUrl?: string
 ) {
   if (!stripe) {
     throw new AppError(
@@ -72,6 +73,14 @@ export async function createBookingAndCheckout(
     return { booking, space };
   });
 
+  const isMobile = input.platform === 'mobile' && Boolean(serverBaseUrl);
+  const successUrl = isMobile
+    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=success&session_id={CHECKOUT_SESSION_ID}`
+    : `${env.FRONTEND_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
+  const cancelUrl = isMobile
+    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=cancel&booking_id=${booking.id}`
+    : `${env.FRONTEND_URL}/checkout/cancel?booking_id=${booking.id}`;
+
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     customer_email: userEmail,
@@ -95,8 +104,8 @@ export async function createBookingAndCheckout(
       bookingCode: booking.bookingCode,
       userId,
     },
-    success_url: `${env.FRONTEND_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${env.FRONTEND_URL}/checkout/cancel?booking_id=${booking.id}`,
+    success_url: successUrl,
+    cancel_url: cancelUrl,
   });
 
   const updatedBooking = await prisma.booking.update({
@@ -152,4 +161,65 @@ export async function cancelPendingBooking(bookingId: string, userId: string) {
     where: { id: bookingId },
     data: { status: BookingStatus.CANCELLED },
   });
+}
+
+export async function handleMobileStripeCallback(params: {
+  status?: string;
+  sessionId?: string;
+  bookingId?: string;
+}) {
+  if (params.status === 'cancel' && params.bookingId) {
+    await prisma.booking.updateMany({
+      where: { id: params.bookingId, status: BookingStatus.PENDING },
+      data: { status: BookingStatus.CANCELLED },
+    });
+    return { confirmed: false, cancelled: true, bookingCode: null };
+  }
+
+  if (params.status === 'success' && params.sessionId && stripe) {
+    const session = await stripe.checkout.sessions.retrieve(params.sessionId);
+    const bookingId = session.metadata?.bookingId;
+
+    if (session.payment_status === 'paid' && bookingId) {
+      const paymentIntentId =
+        typeof session.payment_intent === 'string'
+          ? session.payment_intent
+          : session.id;
+
+      await prisma.$transaction(async (tx) => {
+        const existingPayment = await tx.payment.findUnique({
+          where: { stripePaymentIntentId: paymentIntentId },
+        });
+        const booking = await tx.booking.findUnique({ where: { id: bookingId } });
+        if (!booking) return;
+
+        if (booking.status !== BookingStatus.CONFIRMED) {
+          await tx.booking.update({
+            where: { id: bookingId },
+            data: { status: BookingStatus.CONFIRMED, expiresAt: null },
+          });
+        }
+
+        if (!existingPayment) {
+          await tx.payment.create({
+            data: {
+              bookingId,
+              amountCents: session.amount_total ?? booking.totalCents,
+              currency: session.currency ?? 'usd',
+              stripePaymentIntentId: paymentIntentId,
+              status: PaymentStatus.SUCCEEDED,
+            },
+          });
+        }
+      });
+
+      return {
+        confirmed: true,
+        cancelled: false,
+        bookingCode: session.metadata?.bookingCode || null,
+      };
+    }
+  }
+
+  return { confirmed: false, cancelled: false, bookingCode: null };
 }
