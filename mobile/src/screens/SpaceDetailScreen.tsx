@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import {
@@ -83,6 +84,8 @@ export function SpaceDetailScreen({ route, navigation }: Props) {
       const startHour = selectedHours[0];
       const endHour = selectedHours[selectedHours.length - 1] + 1;
 
+      const returnUrl = Linking.createURL('checkout-done');
+
       const res = await apiRequest<{ checkoutUrl: string }>('/bookings/checkout', {
         method: 'POST',
         body: JSON.stringify({
@@ -91,11 +94,12 @@ export function SpaceDetailScreen({ route, navigation }: Props) {
           startHour,
           endHour,
           platform: 'mobile',
+          mobileReturnUrl: returnUrl,
         }),
       });
 
       if (res.checkoutUrl) {
-        await WebBrowser.openBrowserAsync(res.checkoutUrl);
+        await WebBrowser.openAuthSessionAsync(res.checkoutUrl, returnUrl);
         navigation.getParent()?.navigate('Reservas' as never);
       }
     } catch (err) {
