@@ -64,6 +64,12 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
       typeof req.query.session_id === 'string' ? req.query.session_id : undefined;
     const bookingId =
       typeof req.query.booking_id === 'string' ? req.query.booking_id : undefined;
+    const rawReturnUrl =
+      typeof req.query.return_url === 'string' ? req.query.return_url : '';
+    const safeReturnUrl =
+      rawReturnUrl.startsWith('exp://') || rawReturnUrl.startsWith('sporthub://')
+        ? rawReturnUrl
+        : 'sporthub://checkout-done';
 
     const result = await bookingsService.handleMobileStripeCallback({
       status,
@@ -77,10 +83,10 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
         ? 'Pago Cancelado'
         : 'Pago Procesado';
     const message = result.confirmed
-      ? `Tu ticket ${result.bookingCode ?? ''} ya está confirmado. Cierra esta ventana (X) para volver a SportHub.`
+      ? `Tu ticket ${result.bookingCode ?? ''} ya está confirmado y guardado en tu cuenta.`
       : result.cancelled
-        ? 'No se realizó ningún cargo y el horario fue liberado. Cierra esta ventana para volver a SportHub.'
-        : 'Cierra esta ventana para volver a SportHub.';
+        ? 'No se realizó ningún cargo y el horario fue liberado automáticamente.'
+        : 'Tu operación fue procesada.';
     const accent = result.confirmed ? '#10B981' : '#A1A1AA';
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -95,7 +101,9 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
       .card { max-width: 380px; width: 100%; background: #18181B; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 32px 24px; text-align: center; }
       .badge { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(16,185,129,0.12); color: ${accent}; font-weight: 700; font-size: 13px; margin-bottom: 14px; }
       h1 { margin: 0 0 10px; font-size: 22px; }
-      p { margin: 0; color: #A1A1AA; font-size: 14px; line-height: 1.5; }
+      p { margin: 0 0 24px; color: #A1A1AA; font-size: 14px; line-height: 1.5; }
+      .btn { display: block; width: 100%; box-sizing: border-box; padding: 14px 20px; border-radius: 14px; background: #10B981; color: #09090B; font-weight: 800; font-size: 15px; text-decoration: none; }
+      .hint { margin-top: 14px; font-size: 12px; color: #71717A; }
     </style>
   </head>
   <body>
@@ -103,6 +111,8 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
       <div class="badge">SportHub • Stripe Sandbox</div>
       <h1>${title}</h1>
       <p>${message}</p>
+      <a class="btn" href="${safeReturnUrl}">Volver a SportHub</a>
+      <div class="hint">Si no regresa solo, toca la X arriba a la izquierda.</div>
     </div>
   </body>
 </html>`);

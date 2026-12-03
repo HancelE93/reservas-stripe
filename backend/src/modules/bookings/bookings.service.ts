@@ -74,11 +74,14 @@ export async function createBookingAndCheckout(
   });
 
   const isMobile = input.platform === 'mobile' && Boolean(serverBaseUrl);
+  const returnParam = input.mobileReturnUrl
+    ? `&return_url=${encodeURIComponent(input.mobileReturnUrl)}`
+    : '';
   const successUrl = isMobile
-    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=success&session_id={CHECKOUT_SESSION_ID}`
+    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=success&session_id={CHECKOUT_SESSION_ID}${returnParam}`
     : `${env.FRONTEND_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`;
   const cancelUrl = isMobile
-    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=cancel&booking_id=${booking.id}`
+    ? `${serverBaseUrl}/api/bookings/mobile-callback?status=cancel&booking_id=${booking.id}${returnParam}`
     : `${env.FRONTEND_URL}/checkout/cancel?booking_id=${booking.id}`;
 
   const session = await stripe.checkout.sessions.create({
