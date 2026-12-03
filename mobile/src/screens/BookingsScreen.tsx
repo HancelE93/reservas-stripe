@@ -31,6 +31,7 @@ export function BookingsScreen() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
 
   const loadBookings = useCallback(async () => {
     if (!user) return;
@@ -56,18 +57,43 @@ export function BookingsScreen() {
     setRefreshing(false);
   };
 
-  async function handleCancel(id: string) {
+  async function executeCancel(bookingId: string) {
+    setCancellingId(bookingId);
     try {
-      await apiRequest(`/bookings/${id}/cancel`, { method: 'PATCH' });
+      const res = await apiRequest<{ booking: Booking }>(
+        `/bookings/${bookingId}/cancel`,
+        { method: 'PATCH' }
+      );
       setBookings((prev) =>
-        prev.map((b) => (b.id === id ? { ...b, status: 'CANCELLED' } : b))
+        prev.map((b) => (b.id === bookingId ? res.booking : b))
       );
     } catch (err) {
       Alert.alert(
         'Error',
         err instanceof Error ? err.message : 'No se pudo cancelar'
       );
+    } finally {
+      setCancellingId(null);
     }
+  }
+
+  function handleCancel(booking: Booking) {
+    if (booking.status === 'CONFIRMED') {
+      Alert.alert(
+        'Cancelar y reembolsar',
+        'Se procesará un reembolso en Stripe Sandbox y el horario quedará libre.',
+        [
+          { text: 'No', style: 'cancel' },
+          {
+            text: 'Sí, cancelar',
+            style: 'destructive',
+            onPress: () => void executeCancel(booking.id),
+          },
+        ]
+      );
+      return;
+    }
+    void executeCancel(booking.id);
   }
 
   if (!user) {
@@ -156,16 +182,28 @@ export function BookingsScreen() {
                 </Text>
 
                 <View style={[styles.cardBottom, { borderTopColor: colors.border }]}>
-                  <Text style={[styles.total, { color: colors.text }]}>
-                    {formatCurrency(item.totalCents)}
-                  </Text>
-                  {item.status === 'PENDING' && (
+                  <View>
+                    <Text style={[styles.total, { color: colors.text }]}>
+                      {formatCurrency(item.totalCents)}
+                    </Text>
+                    {item.payment?.status === 'REFUNDED' && (
+                      <Text style={{ color: '#10B981', fontSize: 11, fontWeight: '700' }}>
+                        Reembolsado en Stripe
+                      </Text>
+                    )}
+                  </View>
+                  {(item.status === 'PENDING' || item.status === 'CONFIRMED') && (
                     <TouchableOpacity
-                      onPress={() => handleCancel(item.id)}
+                      disabled={cancellingId === item.id}
+                      onPress={() => handleCancel(item)}
                       style={styles.cancelBtn}
                     >
                       <Text style={{ color: '#EF4444', fontSize: 12, fontWeight: '700' }}>
-                        Cancelar
+                        {cancellingId === item.id
+                          ? 'Procesando...'
+                          : item.status === 'CONFIRMED'
+                            ? 'Cancelar y reembolsar'
+                            : 'Cancelar'}
                       </Text>
                     </TouchableOpacity>
                   )}
