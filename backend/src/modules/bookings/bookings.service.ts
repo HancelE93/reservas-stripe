@@ -151,18 +151,53 @@ export async function getBookingBySession(sessionId: string, userId: string) {
 }
 
 export async function cancelPendingBooking(bookingId: string, userId: string) {
-  const booking = await prisma.booking.findUnique({ where: { id: bookingId } });
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: { payment: true },
+  });
   if (!booking || booking.userId !== userId) {
     throw new AppError('Reserva no encontrada', 404);
   }
 
-  if (booking.status !== BookingStatus.PENDING) {
+  if (
+    booking.status === BookingStatus.CANCELLED ||
+    booking.status === BookingStatus.EXPIRED
+  ) {
     return booking;
+  }
+
+  if (booking.status === BookingStatus.CONFIRMED) {
+    if (
+      stripe &&
+      booking.payment &&
+      booking.payment.status === PaymentStatus.SUCCEEDED &&
+      booking.payment.stripePaymentIntentId.startsWith('pi_')
+    ) {
+      await stripe.refunds.create({
+        payment_intent: booking.payment.stripePaymentIntentId,
+      });
+    }
+
+    return prisma.$transaction(async (tx) => {
+      if (booking.payment) {
+        await tx.payment.update({
+          where: { id: booking.payment.id },
+          data: { status: PaymentStatus.REFUNDED },
+        });
+      }
+
+      return tx.booking.update({
+        where: { id: bookingId },
+        data: { status: BookingStatus.CANCELLED },
+        include: { space: true, payment: true },
+      });
+    });
   }
 
   return prisma.booking.update({
     where: { id: bookingId },
     data: { status: BookingStatus.CANCELLED },
+    include: { space: true, payment: true },
   });
 }
 
