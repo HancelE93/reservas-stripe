@@ -4,7 +4,12 @@ import * as bookingsService from './bookings.service';
 
 export async function createCheckout(req: Request, res: Response, next: NextFunction) {
   try {
-    const input = createBookingSchema.parse(req.body);
+    const parsed = createBookingSchema.parse(req.body);
+    const input = {
+      ...parsed,
+      platform:
+        req.body?.platform ?? (!req.get('origin') ? 'mobile' : parsed.platform),
+    };
     const host = req.get('host');
     const serverBaseUrl = host ? `${req.protocol}://${host}` : undefined;
     const result = await bookingsService.createBookingAndCheckout(
