@@ -109,7 +109,9 @@ export function SpaceDetailScreen({ route, navigation }: Props) {
       });
 
       if (res.checkoutUrl) {
-        await WebBrowser.openAuthSessionAsync(res.checkoutUrl, returnUrl);
+        await WebBrowser.openAuthSessionAsync(res.checkoutUrl, returnUrl, {
+          createTask: false,
+        });
         await loadAvailability();
         navigation.getParent()?.navigate('Reservas' as never);
       }
