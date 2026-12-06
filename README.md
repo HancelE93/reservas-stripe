@@ -13,6 +13,11 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Stripe](https://img.shields.io/badge/Stripe-Checkout_%26_Refunds-635BFF?style=for-the-badge&logo=stripe&logoColor=white)](https://stripe.com/)
 
+### Demo en Vivo (Vercel)
+
+- **Aplicación Web:** https://sporthub-web-drab.vercel.app
+- **API REST (Health Check):** https://reservas-stripe-api.vercel.app/api/health
+
 </div>
 
 ---
@@ -192,11 +197,14 @@ cd mobile && npx expo start
 
 ## Despliegue en Vercel (Backend + Web)
 
+- **Frontend en producción:** https://sporthub-web-drab.vercel.app
+- **Backend API en producción:** https://reservas-stripe-api.vercel.app
+
 El repositorio está preparado para desplegarse completo en **Vercel** creando dos proyectos desde el mismo repo:
 
 1. **Backend (`Root Directory: backend`):** Configurar `NODE_ENV=production`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `FRONTEND_URL`.
-2. **Frontend (`Root Directory: frontend`):** Configurar `VITE_API_URL=https://tu-backend.vercel.app/api`.
-3. **Stripe Webhook:** Registrar `https://tu-backend.vercel.app/api/webhooks/stripe` en Stripe Dashboard escuchando `checkout.session.completed` y `checkout.session.expired`.
+2. **Frontend (`Root Directory: frontend`):** Configurar `VITE_API_URL=https://reservas-stripe-api.vercel.app/api`.
+3. **Stripe Webhook:** Registrar `https://reservas-stripe-api.vercel.app/api/webhooks/stripe` en Stripe Dashboard escuchando `checkout.session.completed` y `checkout.session.expired`.
 
 ---
 
