@@ -67,9 +67,16 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
     const rawReturnUrl =
       typeof req.query.return_url === 'string' ? req.query.return_url : '';
     const safeReturnUrl =
-      rawReturnUrl.startsWith('exp://') || rawReturnUrl.startsWith('sporthub://')
+      rawReturnUrl.startsWith('exp://') ||
+      rawReturnUrl.startsWith('exps://') ||
+      rawReturnUrl.startsWith('sporthub://')
         ? rawReturnUrl
         : 'sporthub://checkout-done';
+    const isAndroid = /android/i.test(req.get('user-agent') ?? '');
+    const buttonReturnUrl =
+      isAndroid && safeReturnUrl.startsWith('exp://')
+        ? `intent://${safeReturnUrl.slice('exp://'.length)}#Intent;scheme=exp;package=host.exp.exponent;end`
+        : safeReturnUrl;
 
     const result = await bookingsService.handleMobileStripeCallback({
       status,
@@ -109,11 +116,11 @@ export async function mobileCallback(req: Request, res: Response, next: NextFunc
   </head>
   <body>
     <div class="card">
-      <a class="close-x" href="${safeReturnUrl}" aria-label="Cerrar">✕</a>
+      <a class="close-x" href="${buttonReturnUrl}" aria-label="Cerrar">✕</a>
       <div class="badge">SportHub • Stripe Sandbox</div>
       <h1>${title}</h1>
       <p>${message}</p>
-      <a class="btn" href="${safeReturnUrl}">Volver a SportHub</a>
+      <a class="btn" href="${buttonReturnUrl}">Volver a SportHub</a>
       <div class="hint">Si no regresa solo, toca la X arriba a la izquierda.</div>
     </div>
   </body>
